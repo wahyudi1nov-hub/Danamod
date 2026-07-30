@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DANA - Dompet Digital Indonesia</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome untuk Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Link CSS Eksternal -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="flex justify-center items-center min-h-screen p-0 sm:p-4">
+
+    <!-- Container Aplikasi Mobile-View -->
+    <div class="w-full max-w-sm bg-white h-screen sm:h-[840px] sm:rounded-[36px] shadow-2xl flex flex-col justify-between overflow-hidden relative border border-slate-200">
+        
+        <!-- Input File Tersembunyi untuk Ganti Foto Profil -->
+        <input type="file" id="input-ganti-foto" accept="image/*" class="hidden" onchange="prosesGantiFoto(event)">
+
+        <!-- ================= HALAMAN LOGIN / MASUK ================= -->
+        <div id="page-login" class="flex-1 flex flex-col justify-between p-6 bg-[#118EEA] text-white page-transition">
+            <div class="pt-8 text-center">
+                <div class="inline-block bg-white text-[#118EEA] font-extrabold text-xl px-4 py-1.5 rounded-xl shadow-md tracking-widest mb-3">
+                    Dana Ghaib
+                </div>
+                <p class="text-xs text-blue-100 font-medium">Dompet Digital Indonesia</p>
+            </div>
+
+            <div class="bg-white text-slate-800 p-6 rounded-3xl shadow-2xl space-y-4">
+                <div>
+                    <h2 class="font-extrabold text-lg text-slate-800">Masuk Akun</h2>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Masukkan nomor ponsel terdaftar Anda</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Nomor Ponsel</label>
+                    <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-[#118EEA]">
+                        <span class="px-3 text-xs font-bold text-slate-500 bg-slate-100 py-3 border-r border-slate-200">+62</span>
+                        <input type="tel" id="input-login-hp" placeholder="8xx-xxxx-xxxx" class="w-full px-3 py-3 text-xs bg-transparent focus:outline-none font-semibold">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">PIN DANA (6 Angka)</label>
+                    <input type="password" id="input-login-pin" maxlength="6" placeholder="••••••" class="w-full px-3.5 py-3 text-sm tracking-widest text-center bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#118EEA] font-bold">
+                </div>
+
+                <button onclick="prosesLogin()" class="w-full bg-[#118EEA] hover:bg-blue-600 text-white text-xs font-bold py-3.5 rounded-xl transition shadow-lg hover:scale-[1.02] active:scale-95">
+                    LANJUTKAN
+                </button>
+            </div>
+
+            <div class="text-center pb-2">
+                <p class="text-[10px] text-blue-100">Dengan masuk, Anda menyetujui <span class="underline font-bold">Syarat & Ketentuan</span></p>
+            </div>
+        </div>
+
+        <!-- ================= HALAMAN BERANDA ================= -->
+        <div id="page-beranda" class="hidden flex-1 flex flex-col overflow-y-auto pb-24 page-transition">
+            
+            <!-- Header Khas DANA -->
+            <div class="bg-[#118EEA] text-white p-5 pb-8 relative rounded-b-[28px] shadow-md">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center gap-2">
+                        <div class="bg-white text-[#118EEA] font-extrabold text-sm px-2.5 py-1 rounded-md shadow-sm tracking-widest">
+                            DANA
+                        </div>
+                        <span class="text-[10px] bg-blue-600/60 px-2 py-0.5 rounded-full font-semibold border border-white/20">Indonesia</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="bukaNotifikasi()" class="text-white relative hover:scale-110 transition-transform">
+                            <i class="fa-regular fa-bell text-lg"></i>
+                            <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-[#118EEA]"></span>
+                        </button>
+                        <button onclick="switchTab('saya')" class="w-8 h-8 rounded-full bg-blue-400 flex items-center justify-center border border-white/40 text-xs font-bold overflow-hidden hover:scale-105 transition-transform shadow-sm">
+                            <img id="avatar-beranda" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80" alt="Avatar" class="w-full h-full object-cover">
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kartu Saldo DANA -->
+                <div class="bg-white text-slate-800 p-4 rounded-2xl shadow-lg border border-slate-100 flex justify-between items-center relative overflow-hidden">
+                    <div class="absolute right-0 top-0 bottom-0 w-2 bg-gradient-to-b from-[#118EEA] to-blue-400"></div>
+                    <div>
+                        <div class="flex items-center gap-1.5 text-xs text-slate-500 font-medium mb-0.5">
+                            <span>Saldo DANA</span>
+                            <button onclick="toggleSaldo()" class="text-slate-400 hover:text-slate-600 transition-colors">
+                                <i id="eye-icon" class="fa-solid fa-eye text-xs"></i>
+                            </button>
+                        </div>
+                        <h2 id="saldo-text" class="text-xl font-extrabold text-[#118EEA]">Rp 0</h2>
+                        <p class="text-[10px] text-emerald-600 font-bold mt-0.5 flex items-center gap-1">
+                            <i class="fa-solid fa-shield-check"></i> Akun Terverifikasi (Premium)
+                        </p>
+                    </div>
+                    <button onclick="openModal('topup')" class="bg-[#118EEA] hover:bg-blue-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md transition-all hover:scale-105 active:scale-95 flex items-center gap-1">
+                        <span>+ Top Up</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Menu Grid Utama -->
+            <div class="px-5 -mt-4 z-10">
+                <div class="bg-white p-4 rounded-2xl shadow-md border border-slate-100 grid grid-cols-4 gap-2 text-center">
+                    <button onclick="openKirimModal()" class="flex flex-col items-center group py-1">
+                        <div class="w-12 h-12 bg-blue-50 text-[#118EEA] rounded-2xl flex items-center justify-center text-lg mb-1 group-hover:bg-[#118EEA] group-hover:text-white group-hover:scale-105 transition-all shadow-sm">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </div>
+                        <span class="text-[11px] font-semibold text-slate-700 group-hover:text-[#118EEA] transition-colors">Kirim</span>
+                    </button>
+                    <button onclick="openModal('topup')" class="flex flex-col items-center group py-1">
+                        <div class="w-12 h-12 bg-blue-50 text-[#118EEA] rounded-2xl flex items-center justify-center text-lg mb-1 group-hover:bg-[#118EEA] group-hover:text-white group-hover:scale-105 transition-all shadow-sm">
+                            <i class="fa-solid fa-wallet"></i>
+                        </div>
+                        <span class="text-[11px] font-semibold text-slate-700 group-hover:text-[#118EEA] transition-colors">Top Up</span>
+                    </button>
+                    <button onclick="openQRISScanner()" class="flex flex-col items-center group py-1">
+                        <div class="w-12 h-12 bg-blue-50 text-[#118EEA] rounded-2xl flex items-center justify-center text-lg mb-1 group-hover:bg-[#118EEA] group-hover:text-white group-hover:scale-105 transition-all shadow-sm">
+                            <i class="fa-solid fa-qrcode"></i>
+                        </div>
+                        <span class="text-[11px] font-semibold text-slate-700 group-hover:text-[#118EEA] transition-colors">Scan QR</span>
+                    </button>
+                    <button onclick="switchTab('histori')" class="flex flex-col items-center group py-1">
+                        <div class="w-12 h-12 bg-blue-50 text-[#118EEA] rounded-2xl flex items-center justify-center text-lg mb-1 group-hover:bg-[#118EEA] group-hover:text-white group-hover:scale-105 transition-all shadow-sm">
+                            <i class="fa-solid fa-receipt"></i>
+                        </div>
+                        <span class="text-[11px] font-semibold text-slate-700 group-hover:text-[#118EEA] transition-colors">Riwayat</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Banner Promosi -->
+            <div class="px-5 mt-4">
+                <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 rounded-2xl p-4 text-white shadow-md flex justify-between items-center cursor-pointer" onclick="alert('Promo Spesial: Cashback Bebas Biaya Admin!')">
+                    <div>
+                        <span class="bg-white/20 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">DANA Deals</span>
+                        <h4 class="font-bold text-sm mt-1">Kirim Saldo Bebas Biaya Admin!</h4>
+                        <p class="text-[11px] text-blue-100 mt-0.5">ShopeePay, OVO, GoPay, & Bank.</p>
+                    </div>
+                    <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-percent"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fitur Favorit Pilihan -->
+            <div class="px-5 mt-4">
+                <h3 class="font-bold text-slate-800 text-xs mb-2.5">Layanan Favorit</h3>
+                <div class="grid grid-cols-4 gap-2 text-center">
+                    <button onclick="bukaLayanan('Pulsa & Data')" class="flex flex-col items-center p-2 bg-slate-50 hover:bg-blue-50 rounded-2xl transition border border-slate-100">
+                        <i class="fa-solid fa-mobile-screen text-[#118EEA] text-base mb-1"></i>
+                        <span class="text-[10px] font-semibold text-slate-700">Pulsa</span>
+                    </button>
+                    <button onclick="bukaLayanan('Listrik PLN')" class="flex flex-col items-center p-2 bg-slate-50 hover:bg-blue-50 rounded-2xl transition border border-slate-100">
+                        <i class="fa-solid fa-bolt text-amber-500 text-base mb-1"></i>
+                        <span class="text-[10px] font-semibold text-slate-700">Listrik</span>
+                    </button>
+                    <button onclick="bukaLayanan('PDAM Air')" class="flex flex-col items-center p-2 bg-slate-50 hover:bg-blue-50 rounded-2xl transition border border-slate-100">
+                        <i class="fa-solid fa-faucet-drip text-blue-400 text-base mb-1"></i>
+                        <span class="text-[10px] font-semibold text-slate-700">PDAM</span>
+                    </button>
+                    <button onclick="bukaLayanan('BPJS Kesehatan')" class="flex flex-col items-center p-2 bg-slate-50 hover:bg-blue-50 rounded-2xl transition border border-slate-100">
+                        <i class="fa-solid fa-heart-pulse text-rose-500 text-base mb-1"></i>
+                        <span class="text-[10px] font-semibold text-slate-700">BPJS</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Riwayat Transaksi Terakhir -->
+            <div class="px-5 mt-5 flex-1">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-bold text-slate-800 text-sm">Aktivitas Terakhir</h3>
+                    <button onclick="switchTab('histori')" class="text-xs text-[#118EEA] font-semibold hover:underline">LIHAT SEMUA</button>
+                </div>
+                <div id="home-transaction-list" class="space-y-2.5"></div>
+            </div>
+        </div>
+
+        <!-- ================= HALAMAN HISTORI ================= -->
+        <div id="page-histori" class="hidden flex-1 flex flex-col overflow-y-auto pb-24 p-5 page-transition">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-base font-bold text-slate-800">Riwayat Transaksi</h2>
+                <button onclick="resetRiwayat()" class="text-[10px] text-red-500 font-semibold bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded-lg transition">Hapus Riwayat</button>
+            </div>
+            <div id="full-transaction-list" class="space-y-3"></div>
+        </div>
+
+        <!-- ================= HALAMAN DOMPET ================= -->
+        <div id="page-dompet" class="hidden flex-1 flex flex-col overflow-y-auto pb-24 p-5 page-transition">
+            <h2 class="text-base font-bold text-slate-800 mb-4">Dompet Saya</h2>
+            <div class="bg-gradient-to-tr from-[#118EEA] to-blue-600 text-white p-5 rounded-3xl shadow-lg mb-4 relative overflow-hidden">
+                <p class="text-xs text-blue-100">Total Saldo Gabungan</p>
+                <h3 id="dompet-total-saldo" class="text-2xl font-extrabold mt-1">Rp 0</h3>
+                <div class="mt-4 pt-3 border-t border-blue-400/40 flex justify-between text-xs items-center">
+                    <span id="dompet-cash-text">DANA Cash: Rp 0</span>
+                    <span class="bg-white/20 px-2.5 py-1 rounded-full font-bold text-[10px] tracking-wide">Terproteksi</span>
+                </div>
+            </div>
+            <div class="space-y-2.5">
+                <div class="bg-slate-50 border border-slate-100 p-4 rounded-2xl flex justify-between items-center shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-blue-100 text-[#118EEA] rounded-xl flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-wallet"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-xs text-slate-800">DANA Balance</h4>
+                            <p class="text-[10px] text-slate-400">Akun Utama</p>
+                        </div>
+                    </div>
+                    <span id="dompet-balance-sub" class="font-extrabold text-xs text-[#118EEA]">Rp 0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= HALAMAN SAYA ================= -->
+        <div id="page-saya" class="hidden flex-1 flex flex-col overflow-y-auto pb-24 page-transition">
+            <!-- Header Profil -->
+            <div class="bg-[#118EEA] text-white p-5 pb-6 relative rounded-b-[32px] shadow-md">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="relative group cursor-pointer" onclick="triggerGantiFoto()" title="Klik untuk ubah foto profil">
+                            <div class="w-16 h-16 rounded-full bg-blue-300 border-2 border-white overflow-hidden shadow-md relative">
+                                <img id="avatar-saya" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80" alt="Profil" class="w-full h-full object-cover">
+                                <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <i class="fa-solid fa-camera text-white text-sm"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h2 class="font-extrabold text-base tracking-wide flex items-center gap-1">
+                                <span id="profile-name">HAPID RIDO</span> <i class="fa-solid fa-circle-check text-blue-200 text-xs"></i>
+                            </h2>
+                            <p id="profile-phone" class="text-xs text-blue-100 font-medium">0831-3348-2867</p>
+                            <button onclick="triggerGantiFoto()" class="text-[10px] bg-white/20 hover:bg-white/30 text-white px-2.5 py-1 rounded-md mt-1 font-semibold transition border border-white/20 flex items-center gap-1 shadow-sm">
+                                <i class="fa-solid fa-pen-to-square"></i> Ubah Foto Profil
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Konten Menu Saya -->
+            <div class="bg-white pt-4 px-5 space-y-4 flex-1">
+                <!-- Statistik Keuangan Singkat -->
+                <div class="bg-slate-50 border border-slate-100 p-3.5 rounded-2xl flex justify-between items-center shadow-sm">
+                    <div class="flex items-center gap-3 flex-1 border-r border-slate-200 pr-2">
+                        <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-arrow-down"></i>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-slate-400 font-medium">Uang Masuk</p>
+                            <p id="uang-masuk-text" class="text-xs font-bold text-slate-800">Rp 0</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 flex-1 pl-4">
+                        <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-arrow-up"></i>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-slate-400 font-medium">Uang Keluar</p>
+                            <p id="uang-keluar-text" class="text-xs font-bold text-slate-800">Rp 0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Menu Pengaturan & Akun -->
+                <div class="space-y-1.5">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Pengaturan Akun</h3>
+                    
+                    <div onclick="alert('Status Akun: Premium & Terverifikasi KTP')" class="flex items-center justify-between p-3 bg-slate-50 hover:bg-slate-100 rounded-xl cursor-pointer transition">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-blue-100 text-[#118EEA] flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-700">DANA Protection & Premium</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                    </div>
+
+                    <div onclick="alert('Pengaturan Keamanan: PIN Aktif, Biometrik Aktif')" class="flex items-center justify-between p-3 bg-slate-50 hover:bg-slate-100 rounded-xl cursor-pointer transition">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-lock"></i>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-700">Keamanan & PIN DANA</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                    </div>
+
+                    <div onclick="keluarAkun()" class="flex items-center justify-between p-3 bg-red-50 hover:bg-red-100 rounded-xl cursor-pointer transition">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                            </div>
+                            <span class="text-xs font-semibold text-red-600">Keluar Akun (Logout)</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs text-red-400"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= BOTTOM NAVIGATION BAR ================= -->
+        <div id="bottom-nav" class="hidden absolute bottom-0 left-0 right-0 bg-white border-t border-slate-100 pt-2 pb-3 px-4 flex justify-between items-center z-30 shadow-2xl">
+            <button onclick="switchTab('beranda')" id="nav-beranda" class="flex flex-col items-center text-[#118EEA] transition-all duration-300 w-1/5 group">
+                <i class="fa-solid fa-house text-base mb-0.5"></i>
+                <span class="text-[10px] font-bold">Beranda</span>
+            </button>
+            <button onclick="switchTab('histori')" id="nav-histori" class="flex flex-col items-center text-slate-400 hover:text-slate-600 transition-all duration-300 w-1/5 group">
+                <i class="fa-solid fa-receipt text-base mb-0.5"></i>
+                <span class="text-[10px] font-medium">Aktivitas</span>
+            </button>
+            
+            <div class="flex flex-col items-center relative w-1/5 -mt-6">
+                <button onclick="openQRISScanner()" class="w-14 h-14 bg-gradient-to-tr from-blue-600 to-[#118EEA] text-white rounded-full flex flex-col items-center justify-center shadow-xl border-4 border-white hover:scale-110 active:scale-95 transition-all">
+                    <i class="fa-solid fa-qrcode text-lg"></i>
+                </button>
+                <span class="text-[10px] font-extrabold text-[#118EEA] mt-0.5">PAY</span>
+            </div>
+
+            <button onclick="switchTab('dompet')" id="nav-dompet" class="flex flex-col items-center text-slate-400 hover:text-slate-600 transition-all duration-300 w-1/5 group">
+                <i class="fa-solid fa-wallet text-base mb-0.5"></i>
+                <span class="text-[10px] font-medium">Dompet</span>
+            </button>
+            <button onclick="switchTab('saya')" id="nav-saya" class="flex flex-col items-center text-slate-400 hover:text-slate-600 transition-all duration-300 w-1/5 group">
+                <i class="fa-solid fa-user text-base mb-0.5"></i>
+                <span class="text-[10px] font-medium">Saya</span>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- ================= MODAL LAYANAN FAVORIT ================= -->
+    <div id="modal-layanan" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden justify-center items-center z-50 p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-6 shadow-2xl text-slate-800">
+            <div class="flex justify-between items-center mb-3">
+                <h3 id="layanan-title" class="font-bold text-slate-800 text-base">Form Layanan</h3>
+                <button onclick="closeLayananModal()" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label id="layanan-label-input" class="block text-xs font-semibold text-slate-500 mb-1">Nomor Tujuan / ID Pelanggan</label>
+                    <input type="text" id="input-layanan-tujuan" placeholder="Masukkan nomor..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#118EEA]">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Nominal / Paket (Rp)</label>
+                    <input type="number" id="input-layanan-nominal" placeholder="Contoh: 50000" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#118EEA]">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="closeLayananModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold py-2.5 rounded-xl transition">Batal</button>
+                    <button onclick="prosesBayarLayanan()" class="flex-1 bg-[#118EEA] hover:bg-blue-600 text-white text-xs font-semibold py-2.5 rounded-xl transition shadow-md">Bayar Sekarang</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL TOP UP SALDO ================= -->
+    <div id="modal-topup" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden justify-center items-center z-50 p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl text-slate-800 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-bold text-slate-800 text-base">Top Up Saldo DANA</h3>
+                <button onclick="closeTopupModal()" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Metode Top Up</label>
+                    <select id="select-metode-topup" onchange="gantiMetodeTopup()" class="w-full px-3 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#118EEA] font-medium text-slate-700">
+                        <option value="QRIS">QRIS (Scan & Upload Screenshot)</option>
+                        <option value="BCA">Bank BCA</option>
+                        <option value="BRI">Bank BRI</option>
+                        <option value="Mandiri">Bank Mandiri</option>
+                        <option value="BNI">Bank BNI</option>
+                        <option value="Alfamart">Alfamart / Alfamidi</option>
+                        <option value="Indomaret">Indomaret</option>
+                    </select>
+                </div>
+
+                <div id="container-qris-topup" class="border border-blue-100 bg-blue-50/30 rounded-2xl p-3 text-center space-y-2.5">
+                    <p class="text-[11px] font-bold text-[#118EEA]">QRIS Top Up Instan</p>
+                    <div class="bg-white p-2 inline-block rounded-xl shadow-sm border border-slate-100">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=DANA-TOPUP-SIMULATION-QRIS" alt="QRIS" class="w-32 h-32 mx-auto object-contain">
+                    </div>
+                    <p class="text-[10px] text-slate-500">Scan QRIS di atas atau unggah screenshot:</p>
+                    
+                    <input type="file" id="input-file-qris" accept="image/*" class="hidden" onchange="prosesPilihFile(event)">
+                    <button onclick="document.getElementById('input-file-qris').click()" class="w-full bg-white border border-[#118EEA] text-[#118EEA] hover:bg-blue-50 text-xs font-bold py-2 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-image"></i> Pilih Foto / Screenshot QRIS
+                    </button>
+                    <p id="label-nama-file" class="text-[10px] text-slate-400 italic">Belum ada file dipilih</p>
+                </div>
+
+                <div id="container-va-topup" class="hidden border border-slate-200 bg-slate-50 rounded-2xl p-3 text-center space-y-2">
+                    <p id="va-instruction-text" class="text-xs font-bold text-slate-700">Nomor Virtual Account</p>
+                    <div class="bg-white py-2 px-3 rounded-xl border border-slate-200 flex justify-between items-center">
+                        <span id="va-number-display" class="text-xs font-mono font-bold text-[#118EEA]">8881083133482867</span>
+                        <button onclick="salinVA()" class="text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-1 rounded font-semibold">Salin</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1.5">Pilih Nominal Cepat</label>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button onclick="pilihNominalCepat(50000, this)" class="btn-nominal bg-slate-50 hover:bg-blue-50 border border-slate-200 text-slate-700 text-xs font-bold py-2 rounded-xl transition">50rb</button>
+                        <button onclick="pilihNominalCepat(100000, this)" class="btn-nominal bg-slate-50 hover:bg-blue-50 border border-slate-200 text-slate-700 text-xs font-bold py-2 rounded-xl transition">100rb</button>
+                        <button onclick="pilihNominalCepat(200000, this)" class="btn-nominal bg-slate-50 hover:bg-blue-50 border border-slate-200 text-slate-700 text-xs font-bold py-2 rounded-xl transition">200rb</button>
+                        <button onclick="pilihNominalCepat(500000, this)" class="btn-nominal bg-slate-50 hover:bg-blue-50 border border-slate-200 text-slate-700 text-xs font-bold py-2 rounded-xl transition">500rb</button>
+                        <button onclick="pilihNominalCepat(1000000, this)" class="btn-nominal bg-slate-50 hover:bg-blue-50 border border-slate-200 text-slate-700 text-xs font-bold py-2 rounded-xl transition">1 Juta</button>
+                        <button onclick="pilihNominalCepat(2000000, this)" class="btn-nominal bg-slate-50 hover:bg-blue-50 border border-slate-200 text-slate-700 text-xs font-bold py-2 rounded-xl transition">2 Juta</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Nominal Lainnya (Rp)</label>
+                    <input type="number" id="input-topup-nominal" placeholder="Contoh: 75000" class="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#118EEA]">
+                </div>
+
+                <div class="flex gap-2 pt-1">
+                    <button onclick="closeTopupModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold py-2.5 rounded-xl transition">Batal</button>
+                    <button onclick="prosesTopup()" class="flex-1 bg-[#118EEA] hover:bg-blue-600 text-white text-xs font-semibold py-2.5 rounded-xl transition shadow-md">Top Up Sekarang</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL KIRIM UANG ================= -->
+    <div id="modal-kirim" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden justify-center items-center z-50 p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-6 shadow-2xl text-slate-800 max-h-[90vh] overflow-y-auto">
+            <h3 class="font-bold text-slate-800 text-base mb-3">Kirim Saldo / E-Wallet</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Pilih Tujuan</label>
+                    <select id="select-tujuan" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#118EEA]">
+                        <option value="DANA">Sesama DANA</option>
+                        <option value="ShopeePay">ShopeePay</option>
+                        <option value="OVO">OVO</option>
+                        <option value="GoPay">GoPay</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Nomor HP Tujuan</label>
+                    <input type="text" id="input-nomor-tujuan" placeholder="Contoh: 08123456789" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#118EEA]">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Nominal (Rp)</label>
+                    <input type="number" id="input-kirim-nominal" placeholder="Contoh: 50000" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#118EEA]">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="closeKirimModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold py-2.5 rounded-xl transition">Batal</button>
+                    <button onclick="prosesKirimUang()" class="flex-1 bg-[#118EEA] hover:bg-blue-600 text-white text-xs font-semibold py-2.5 rounded-xl transition shadow-md">Kirim Sekarang</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL SCANNER QRIS ================= -->
+    <div id="modal-qris" class="fixed inset-0 bg-black hidden flex-col justify-between z-50 overflow-hidden">
+        <video id="camera-feed" autoplay playsinline class="absolute inset-0 w-full h-full object-cover z-0"></video>
+        <div class="absolute inset-0 bg-black/40 pointer-events-none z-0"></div>
+
+        <div class="relative z-10 flex justify-between items-center px-6 pt-8 pb-4 text-white">
+            <div class="flex items-center gap-3">
+                <button onclick="closeQRISScanner()" class="w-10 h-10 bg-black/40 rounded-full flex items-center justify-center text-white">
+                    <i class="fa-solid fa-arrow-left text-sm"></i>
+                </button>
+                <span class="font-bold text-sm">Pindai QRIS</span>
+            </div>
+            <button onclick="closeQRISScanner()" class="w-10 h-10 bg-black/40 rounded-full flex items-center justify-center text-white">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+        </div>
+
+        <div class="relative z-10 flex flex-col items-center justify-center my-auto px-6">
+            <div class="relative w-64 h-64 border-2 border-dashed border-blue-400 rounded-3xl flex items-center justify-center shadow-2xl bg-white/5">
+                <div class="absolute left-3 right-3 h-1 bg-[#118EEA] scanner-line rounded-full"></div>
+            </div>
+            <button onclick="simulasiScanBerhasil()" class="mt-6 bg-[#118EEA] text-white px-5 py-2.5 rounded-full text-xs font-bold shadow-lg">
+                Simulasi Scan Berhasil (Bayar)
+            </button>
+        </div>
+        <div class="relative z-10 pb-10 text-center">
+            <button onclick="closeQRISScanner()" class="text-white text-xs underline">Tutup Kamera</button>
+        </div>
+    </div>
+
+    <!-- ================= MODAL PEMBAYARAN QRIS ================= -->
+    <div id="modal-bayar-qris" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden justify-center items-center z-50 p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-6 shadow-2xl text-slate-800">
+            <div class="text-center mb-4">
+                <h3 id="merchant-name" class="font-bold text-base">Merchant QRIS</h3>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Nominal Pembayaran (Rp)</label>
+                    <input type="number" id="input-qris-nominal" placeholder="Jumlah bayar" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#118EEA]">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="closeQRISPayment()" class="flex-1 bg-slate-100 text-slate-600 text-xs font-semibold py-2.5 rounded-xl">Batal</button>
+                    <button onclick="prosesBayarQRIS()" class="flex-1 bg-[#118EEA] text-white text-xs font-semibold py-2.5 rounded-xl shadow-md">Bayar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL STRUK ================= -->
+    <div id="modal-struk" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden justify-center items-center z-50 p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-6 shadow-2xl text-slate-800 relative">
+            <div class="text-center pb-4 border-b border-dashed border-slate-200">
+                <h4 id="struk-title" class="font-extrabold text-sm text-slate-800">Berhasil</h4>
+                <p id="struk-amount" class="text-xl font-black text-[#118EEA] mt-1">Rp 0</p>
+            </div>
+            <div class="py-4 space-y-2 text-xs">
+                <div class="flex justify-between"><span class="text-slate-400">Waktu</span><span id="struk-waktu" class="font-semibold">-</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Keterangan</span><span id="struk-ket" class="font-semibold text-right">-</span></div>
+            </div>
+            <button onclick="closeStrukModal()" class="w-full bg-[#118EEA] text-white text-xs font-bold py-2.5 rounded-xl shadow-md">Tutup</button>
+        </div>
+    </div>
+
+    <!-- Link JavaScript Eksternal -->
+    <script src="script.js"></script>
+</body>
+</html>
